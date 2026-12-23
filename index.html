@@ -239,6 +239,11 @@ footer .t{margin-top:20px}
             <label class="opt"><input type="checkbox" value="Terça-feira, tarde"> Terça-feira, tarde</label>
             <label class="opt"><input type="checkbox" value="Sexta-feira, tarde"> Sexta-feira, tarde</label>
           </div>
+          <label>Onde você prefere gravar? *</label>
+          <div class="opts" role="radiogroup" aria-required="true" aria-label="Local de gravação">
+            <label class="opt"><input type="radio" name="local_gravacao" value="Alphaville — Edifício Alpha Enterprise, Alameda Araguaia, 933" required> Alphaville — Edifício Alpha Enterprise, Alameda Araguaia, 933</label>
+            <label class="opt"><input type="radio" name="local_gravacao" value="Cajamar — Av. das Açucenas, 449, Portal dos Ipês, Cajamar, sala 5" required> Cajamar — Av. das Açucenas, 449, Portal dos Ipês, Cajamar, sala 5</label>
+          </div>
           <label for="origem">Como você conheceu este projeto?</label><input type="text" id="origem">
         </div>
         <div class="step">
@@ -306,17 +311,18 @@ footer .t{margin-top:20px}
   }
   function valid(){
     var f=steps[i].querySelectorAll("[required]");
-    for(var k=0;k<f.length;k++){if(!f[k].checkValidity()){err.textContent=f[k].type==="checkbox"?"Marque esta opção para continuar.":"Preencha este campo corretamente para continuar.";f[k].focus();return false}}
+    for(var k=0;k<f.length;k++){if(!f[k].checkValidity()){err.textContent=f[k].name==="local_gravacao"?"Escolha onde você prefere gravar: Alphaville ou Cajamar.":(f[k].type==="checkbox"?"Marque esta opção para continuar.":"Preencha este campo corretamente para continuar.");f[k].focus();return false}}
     return true;
   }
   function build(){
     var disp=[].slice.call(document.querySelectorAll("#disp input:checked")).map(function(x){return x.value}).join("; ")||"—";
     var p=document.querySelector("input[name=pod]:checked");
+    var local=document.querySelector("input[name=local_gravacao]:checked");
     var t=["INSCRIÇÃO — MENTES QUE LIDERAM (As Protagonistas)","",
       "Nome: "+v("nome"),"WhatsApp: "+v("whats"),"E-mail: "+v("email"),"Cidade/Estado: "+v("cidade"),"Instagram: "+(v("insta")||"—"),"",
       "Empresa/marca: "+v("empresa"),"Segmento: "+v("segmento"),"Cargo/função: "+(v("cargo")||"—"),"Tempo de atuação: "+(v("tempo")||"—"),"Site/rede: "+(v("site")||"—"),"Equipe: "+(v("equipe")||"—"),"",
       "Trajetória: "+v("trajetoria"),"","Maior desafio: "+v("desafio"),"","Mensagem às ouvintes: "+(v("mensagem")||"—"),"","Por que participar: "+v("motivo"),"",
-      "Já participou de podcast/entrevista: "+(p?p.value:"—"),"Disponibilidade: "+disp,"Como conheceu: "+(v("origem")||"—"),"",
+      "Já participou de podcast/entrevista: "+(p?p.value:"—"),"Disponibilidade: "+disp,"Local de gravação: "+(local?local.value:"—"),"Como conheceu: "+(v("origem")||"—"),"",
       "Ciente do investimento de R$ 149,99 e de que a vaga depende de seleção: SIM","Autoriza uso de imagem e voz: SIM","Autoriza contato por WhatsApp/e-mail: SIM"].join("\n");
     sum.value=t;
     document.getElementById("mail").href="mailto:"+DEST+"?subject="+encodeURIComponent("Inscrição Mentes que Lideram — "+v("nome"))+"&body="+encodeURIComponent(t);
@@ -327,7 +333,7 @@ footer .t{margin-top:20px}
   [].forEach.call(document.querySelectorAll("a.go"),function(a){a.addEventListener("click",function(e){e.preventDefault();open()})});
   next.addEventListener("click",function(){if(valid()){show(i+1);document.getElementById("inscricao").scrollIntoView({behavior:"smooth",block:"start"})}});
   prev.addEventListener("click",function(){show(i-1);document.getElementById("inscricao").scrollIntoView({behavior:"smooth",block:"start"})});
-  ["mail","wa"].forEach(function(id){document.getElementById(id).addEventListener("click",function(){ok.style.display="block"})});
+  ["mail","wa"].forEach(function(id){document.getElementById(id).addEventListener("click",function(e){if(!document.querySelector("input[name=local_gravacao]:checked")){e.preventDefault();show(3);err.textContent="Escolha onde você prefere gravar: Alphaville ou Cajamar.";return}ok.style.display="block"})});
   document.getElementById("copy").addEventListener("click",function(){
     var b=this;ok.style.display="block";
     function done(){b.textContent="Copiado!";setTimeout(function(){b.textContent="Copiar resumo"},2000)}
